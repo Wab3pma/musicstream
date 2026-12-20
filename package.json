@@ -1,0 +1,22 @@
+{
+  "name": "musicstream-v2-prototype",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node preview.mjs",
+    "dev:api": "node --env-file-if-exists=.env backend/src/index.js",
+    "start:local": "node --env-file-if-exists=.env backend/scripts/start-local.mjs",
+    "test:api": "node --test backend/tests/*.test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node backend/scripts/check.mjs"
+  },
+  "engines": { "node": ">=22.13" },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.12.7",
+    "@fastify/cors": "^11.3.1",
+    "@fastify/rate-limit": "^11.2.1",
+    "pg": "^8.23.1"
+  }
+}

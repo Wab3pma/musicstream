@@ -1,0 +1,8 @@
+node_modules
+.git
+.openai
+.env
+backend/.data
+*.zip
+*.tar.gz
+*.log

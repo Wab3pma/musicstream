@@ -1,0 +1,43 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: musicstream-v2-api
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4174
+      DATABASE_URL: postgres://musicstream:musicstream_local_dev@postgres:5432/musicstream_v2
+      CATALOG_PROVIDER: ${CATALOG_PROVIDER:-musicbrainz}
+      ENABLE_YTDLP: ${ENABLE_YTDLP:-true}
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+      MUSIC_REGION: ${MUSIC_REGION:-US}
+    ports:
+      - '127.0.0.1:4174:4174'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:4174/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+  postgres:
+    image: postgres:16-alpine
+    container_name: musicstream-v2-postgres
+    environment:
+      POSTGRES_USER: musicstream
+      POSTGRES_PASSWORD: musicstream_local_dev
+      POSTGRES_DB: musicstream_v2
+    ports:
+      - '127.0.0.1:55432:5432'
+    volumes:
+      - musicstream_v2_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U musicstream -d musicstream_v2']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  musicstream_v2_pgdata:
+    name: musicstream_v2_pgdata
